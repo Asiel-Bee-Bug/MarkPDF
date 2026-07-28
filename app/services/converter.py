@@ -1,35 +1,19 @@
-from pathlib import Path
-
 from markitdown import MarkItDown
 
-from app.services.ocr_service import apply_ocr
 
-
-def convert_pdf_to_markdown(
+def convert_document_to_markdown(
     file_path: str
-) -> tuple[str, Path]:
+) -> str:
     """
-    Convierte un PDF a Markdown.
-
-    Primero aplica OCR y posteriormente
-    convierte el documento utilizando
-    MarkItDown.
+    Convierte un documento (PDF o docx) a Markdown.
 
     Returns:
-        markdown generado y la ruta
-        del PDF procesado con OCR.
+        Markdown generado por MarkItDown.
     """
-
-    pdf_path = Path(file_path)
-
-    pdf_ocr = apply_ocr(
-        pdf_path
-    )
-
     md = MarkItDown()
 
     result = md.convert(
-        str(pdf_ocr)
+        file_path
     )
 
     markdown = (
@@ -38,7 +22,4 @@ def convert_pdf_to_markdown(
         else str(result)
     )
 
-    return (
-        markdown,
-        pdf_ocr
-    )
+    return markdown

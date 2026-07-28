@@ -15,18 +15,6 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /app
 
 # ==========================
-# Dependencias del sistema
-# ==========================
-RUN apt-get update && apt-get install -y \
-    tesseract-ocr \
-    tesseract-ocr-spa \
-    tesseract-ocr-eng \
-    ghostscript \
-    ocrmypdf \
-    libgl1 \
-    && rm -rf /var/lib/apt/lists/*
-
-# ==========================
 # Instalar dependencias Python
 # ==========================
 COPY requirements.txt .

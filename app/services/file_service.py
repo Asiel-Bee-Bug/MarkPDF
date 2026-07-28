@@ -11,26 +11,26 @@ UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
 
 
-def save_uploaded_pdf(file: UploadFile) -> Path:
+def save_uploaded_file(file: UploadFile, extension: str) -> Path:
     """
-    Guarda un PDF recibido.
+    Guarda un documento recibido.
 
     Args:
         file: Archivo recibido desde FastAPI.
 
     Returns:
-        Ruta del PDF almacenado.
+        Ruta del documento almacenado.
     """
 
-    pdf_name = f"{uuid.uuid4()}.pdf"
+    file_name = f"{uuid.uuid4()}{extension}"
 
-    file_path = UPLOAD_DIR / pdf_name
+    file_path = UPLOAD_DIR / file_name
 
     with file_path.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     logger.info(
-        f"PDF guardado temporalmente: {pdf_name}"
+        f"Documento guardado temporalmente: {file_name}"
     )
 
     return file_path

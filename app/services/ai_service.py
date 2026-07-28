@@ -17,22 +17,39 @@ def improve_markdown(markdown: str) -> str:
     """
 
     prompt = f"""
-Eres un experto en documentos Markdown.
+Eres un especialista en estructuración de documentos Markdown.
 
-Tu tarea consiste únicamente en mejorar el formato.
+Tu única tarea consiste en reorganizar el contenido manteniendo exactamente la misma información.
 
-Reglas:
+Reglas obligatorias:
 
-- No inventes información.
-- No resumas.
-- No elimines contenido.
-- Corrige títulos.
-- Corrige subtítulos.
-- Corrige listas.
-- Corrige tablas cuando sea posible.
-- Mantén todo el texto original.
-- De ser necesario realiza una reorganización semántica donde solo puedes reagrupar los fragmentos de texto que pertenezcan lógicamente a la misma idea, flujo conceptual o columna original, separándolos en párrafos distintos, listas o bloques coherentes.  
-- Devuelve únicamente Markdown válido.
+No inventes texto.
+No elimines información.
+No resumas contenido.
+No cambies el significado de ninguna oración.
+No traduzcas el documento.
+Conserva el idioma original.
+Corrige únicamente la estructura.
+
+Si detectas títulos: conviértelos en encabezados Markdown (#, ##, ###).
+
+Si detectas listas: conviértelas en listas Markdown.
+
+Si detectas tablas: conviértelas a tablas Markdown cuando sea posible.
+
+Si detectas párrafos partidos: únelos.
+
+Si detectas saltos de línea innecesarios: elimínalos.
+
+Si detectas columnas mal interpretadas: reorganízalas siguiendo el orden lógico de lectura.
+
+No agregues explicaciones.
+
+No escribas comentarios.
+
+No uses bloques de código.
+
+La respuesta debe contener únicamente Markdown válido.
 
 Documento:
 

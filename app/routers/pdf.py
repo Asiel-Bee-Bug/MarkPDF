@@ -15,10 +15,10 @@ from app.schemas.responses import (
     ConvertResponse,
 )
 from app.services.converter import (
-    convert_pdf_to_markdown,
+    convert_document_to_markdown,
 )
 from app.services.file_service import (
-    save_uploaded_pdf,
+    save_uploaded_file,
     save_markdown,
     delete_files,
 )
@@ -29,6 +29,25 @@ router = APIRouter()
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
+
+SUPPORTED_DOCUMENTS = {
+    "application/pdf": ".pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+}
+
+
+def get_document_extension(file: UploadFile) -> str:
+    """Valida el tipo de documento y devuelve su extensión temporal."""
+
+    extension = SUPPORTED_DOCUMENTS.get(file.content_type or "")
+
+    if extension is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Solo se permiten archivos PDF o Word (.docx)",
+        )
+
+    return extension
 
 
 @router.get(
@@ -49,23 +68,19 @@ def root() -> HealthResponse:
     )
 
 @router.post("/convert", response_model=ConvertResponse)
-def convert_pdf(background_tasks: BackgroundTasks, file: UploadFile = File(...)) -> ConvertResponse:
+def convert_document(background_tasks: BackgroundTasks, file: UploadFile = File(...)) -> ConvertResponse:
 
-    if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Solo se permiten archivos PDF"
-        )
+    extension = get_document_extension(file)
 
     try:
 
         logger.info(
-            f"PDF recibido: {file.filename}"
+            f"Documento recibido: {file.filename}"
         )
 
-        file_path = save_uploaded_pdf(file)
+        file_path = save_uploaded_file(file, extension)
 
-        markdown, ocr_pdf = convert_pdf_to_markdown(
+        markdown = convert_document_to_markdown(
             str(file_path)
         )
 
@@ -75,8 +90,7 @@ def convert_pdf(background_tasks: BackgroundTasks, file: UploadFile = File(...))
 
         background_tasks.add_task(
            delete_files,
-           file_path,
-           ocr_pdf
+           file_path
         )
 
         logger.info(
@@ -100,23 +114,19 @@ def convert_pdf(background_tasks: BackgroundTasks, file: UploadFile = File(...))
         )
 
 @router.post("/convert/download")
-def convert_pdf_download(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
+def convert_document_download(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
 
-    if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Solo se permiten archivos PDF"
-        )
+    extension = get_document_extension(file)
 
     try:
 
         logger.info(
-            f"PDF recibido para descarga: {file.filename}"
+            f"Documento recibido para descarga: {file.filename}"
         )
 
-        file_path = save_uploaded_pdf(file)
+        file_path = save_uploaded_file(file, extension)
 
-        markdown, ocr_pdf = convert_pdf_to_markdown(
+        markdown = convert_document_to_markdown(
             str(file_path)
         )
         
@@ -130,7 +140,6 @@ def convert_pdf_download(background_tasks: BackgroundTasks, file: UploadFile = F
         background_tasks.add_task(
            delete_files,
            file_path,
-           ocr_pdf,
            md_path
         )
 
